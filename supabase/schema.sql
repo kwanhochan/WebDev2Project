@@ -30,6 +30,7 @@ FOR SELECT
 TO anon, authenticated
 USING (true);
 
+BEGIN;
 -- User profiles
 CREATE TABLE public.profiles (
     id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
