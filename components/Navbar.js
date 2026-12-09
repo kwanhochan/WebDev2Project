@@ -5,8 +5,8 @@
  * Date: December 8, 2026
  * Description:
  * This component is the navigation bar shown at the top of every page.
- * It takes no props; it reads who is signed in from NextAuth's useSession() and the
- * number of items in the cart from useCart().
+ * It takes no props; it reads who is signed in (and their role) from useAuth(), which uses
+ * Supabase Auth, and the number of items in the cart from useCart().
  * It shows the Threadline name, links to Home and Shop, an Admin link only when the user's role
  * is "admin", a Cart link with the item count, and Sign in or the user's email with Sign out.
  * On phones the page links wrap onto a second row so nothing scrolls sideways.
@@ -15,15 +15,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useSession, signOut } from "next-auth/react";
+import { useAuth } from "./AuthProvider";
 import { useCart } from "./CartProvider";
 
 export default function Navbar() {
   const pathname = usePathname();
-  const { data: session, status } = useSession();
+  const { user, isAdmin, status, signOut } = useAuth();
   const { count } = useCart();
-
-  const isAdmin = session?.user?.role === "admin";
 
   // Links shown to everyone, plus Admin for admins only
   const links = [
@@ -73,20 +71,20 @@ export default function Navbar() {
             )}
           </Link>
 
-          {/* Account: nothing while NextAuth is still checking, then Sign in or Sign out */}
+          {/* Account: nothing while Supabase Auth is still checking, then Sign in or Sign out */}
           {status === "loading" ? (
             <span className="w-16" aria-hidden="true" />
-          ) : session ? (
+          ) : user ? (
             <div className="flex min-w-0 items-center gap-2 text-sm">
-              <span className="hidden max-w-[12rem] truncate text-stone-600 md:inline" title={session.user?.email ?? ""}>
-                {session.user?.email ?? session.user?.name}
+              <span className="hidden max-w-[12rem] truncate text-stone-600 md:inline" title={user.email ?? ""}>
+                {user.email}
               </span>
               {isAdmin && (
                 <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">Admin</span>
               )}
               <button
                 type="button"
-                onClick={() => signOut({ callbackUrl: "/" })}
+                onClick={signOut}
                 className="rounded-full border border-stone-300 px-3 py-1.5 text-stone-700 hover:bg-stone-100"
               >
                 Sign out
