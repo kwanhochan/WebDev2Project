@@ -1,0 +1,15 @@
+# dependencies
+/node_modules
+
+# Next.js build output
+/.next/
+/out/
+/build
+
+# secrets (keep .env.example)
+.env*
+!.env.example
+
+# misc
+.DS_Store
+*.log
